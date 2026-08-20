@@ -12,22 +12,29 @@ is **not** a CAD tool and should never be used as a substitute for editing a pro
 real schematic/PCB files if it has them (KiCad, Eagle, Altium, ...). Those go through
 their own native tools; schemdraw only produces a picture.
 
-## Setup — always use a dedicated venv
+## Setup — the venv lives in this skill folder, not the target project
 
-Don't install schemdraw into a system/base Python. Create a venv next to wherever the
-diagram scripts live in the target project (e.g. `scripts/.venv`, `tools/.venv`), pin
-versions in a `requirements.txt` there, and gitignore the venv itself:
+Don't install schemdraw into a system/base Python, and don't create a per-project venv
+either — this skill carries its **own** venv at `.venv` right next to this `SKILL.md`
+(i.e. wherever this skill folder is checked out — `~/.claude/skills/schemdraw-skill/.venv`
+for a user-wide install, or `<project>/.claude/skills/schemdraw-skill/.venv` if this
+skill is checked out per-project), with pinned versions in this folder's
+`requirements.txt`. One venv, reused across every project this skill is used in — target
+projects should not get their own `scripts/.venv`/`requirements.txt` for this.
 
 ```bash
-python3 -m venv scripts/.venv
-scripts/.venv/bin/pip install schemdraw cairosvg
-scripts/.venv/bin/pip freeze | grep -iE "schemdraw|cairosvg" > scripts/requirements.txt
+# one-time, inside this skill's own folder (already done if .venv exists here)
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# run a diagram script that lives in some OTHER project, using THIS venv's interpreter:
+~/.claude/skills/schemdraw-skill/.venv/bin/python3 /path/to/that/project/scripts/diagram.py
 ```
 
 `cairosvg` converts schemdraw's SVG output to PNG — useful when the target project has
 no system SVG→raster tool (`rsvg-convert`/`inkscape`/`imagemagick`) installed, which is
-common. Always run scripts through the venv's own interpreter
-(`scripts/.venv/bin/python3 script.py`), never a bare `python3`.
+common. Always run diagram scripts through this skill's venv interpreter (its full path,
+since the target project's cwd won't have `.venv` in it), never a bare `python3`.
 
 ## Basic pattern
 
